@@ -1,0 +1,30 @@
+# 凭据：cookie、token、浏览器会话
+_secrets/
+**/_secrets/
+*.cookie
+cx_cookie.txt
+.cx/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 运行产物与本地数据
+*.json
+!references/*.json
+*.log
+*.tmp
+qabank_*.json
+course_data_tree.json
+graph*.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

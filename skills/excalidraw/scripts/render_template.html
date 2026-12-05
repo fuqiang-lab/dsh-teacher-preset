@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    #root {
+      display: inline-block;
+    }
+    #root svg {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="react_umd.js"></script>
+  <script src="react_dom_umd.js"></script>
+  <script src="excalidraw_umd.js"></script>
+  <script>
+    // Renders Excalidraw elements to an SVG using the bundled (offline) Excalidraw
+    // library. No network access is required.
+    //
+    // payload:
+    //   elements       - Excalidraw element array (required)
+    //   appState       - optional canvas state
+    //   files          - optional embedded file map
+    //   exportPadding  - optional padding around the diagram in px (default 40)
+    window.renderExcalidraw = async (payload) => {
+      try {
+        if (!window.ExcalidrawLib || !window.ExcalidrawLib.exportToSvg) {
+          throw new Error("ExcalidrawLib.exportToSvg not available");
+        }
+
+        const data = typeof payload === "string" ? JSON.parse(payload) : payload;
+        const elements = Array.isArray(data.elements) ? data.elements : [];
+
+        const appState = {
+          ...(data.appState || {}),
+          viewBackgroundColor: (data.appState && data.appState.viewBackgroundColor) || "#FFFFFF",
+          exportBackground: true,
+          exportWithDarkMode: false,
+        };
+
+        const files = data.files || {};
+        const exportPadding = Number.isFinite(data.exportPadding) ? data.exportPadding : 40;
+
+        const svg = await window.ExcalidrawLib.exportToSvg({
+          elements,
+          appState,
+          files,
+          exportPadding,
+        });
+
+        const root = document.getElementById("root");
+        root.innerHTML = "";
+        root.appendChild(svg);
+
+        const box = svg.getBoundingClientRect();
+        window.__svgSize = { width: box.width, height: box.height };
+        window.__renderDone = true;
+        window.__renderError = null;
+        return { ok: true };
+      } catch (error) {
+        window.__renderDone = true;
+        window.__renderError = error.message || String(error);
+        return { ok: false, error: window.__renderError };
+      }
+    };
+
+    window.__moduleReady = true;
+  </script>
+</body>
+</html>

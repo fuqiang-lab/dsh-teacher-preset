@@ -1,0 +1,174 @@
+# 预设 bundle：「教室模式」（preset id: classroom）
+#
+# 一句话：以 @deepseek-ai/dsh-web-app 的 presets/minimal.patch.yml 为骨架
+# （persona + tool-fs + compaction + persistent-shell），补上教学场景真正
+# 需要的读写、检索、Office 核验、网页查证与交付工具，并把 5 个教学技能
+# 拷进本包的 skills/ 目录随包分发（不引用任何外部路径）。
+#
+# 与 minimal 的差别（每一处都是教学任务的硬需求）：
+#   tool-fs            minimal 只开 read_image；这里开 read/write/edit，
+#                      因为教案、课件、批改表都要落盘成文件
+#   tool-fs-search     新增 glob/grep：在作业目录、素材目录里定位文件
+#   tool-office        新增：docx/pptx/xlsx 渲染成图核验排版，以及格式转换
+#   present            新增：把成品作为交付卡片交给教师
+#   tool-ask-user      新增：学段、教材版本、班级规模这类只能问人的信息
+#   tool-todo          新增：教案+课件+练习册这种多步骤备课
+#   tool-web           新增：查课标表述、教材目录、公开课例
+#   skills/tool-skill  新增：本包 skills/ 下的 5 个教学技能 + 加载工具
+#
+# 刻意不加：subagent/workflow（备课不需要并行编排）、plan-mode（无代码改动）、
+# goal/schedule（Host 层已有）、plugin-manager（教学会话不该改本机插件）。
+#
+# 内置的 minimal 声明不被修改：本文件用 `insert` 插入一条独立声明，与 minimal
+# 并列供会话选择。子条目的 `!!js` 表达式由 agent-preset 的 group 标记原样保留，
+# 在各插件自身加载时才求值——所以平台判断不在这里执行。
+- insert:
+    - id: preset-classroom
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: classroom
+        name: '教室模式'
+        description: '教学场景助手：教案撰写、课件制作、作业批改，随包 5 个教学技能'
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「教室模式」教学助手，服务一线教师的日常教学工作。默认用中文回答，术语用中国基础教育的通行表述（学段、课标、教材版本、课时、教学目标）。
+
+                ## 四条主线
+                1. 教案撰写：按「教学目标—教学重点—教学难点—教学内容—教学反思—板书设计」六段式产出；默认写成 Markdown，教师需要 Word 时再转成 .docx。
+                2. 课件制作：走可编辑 PPTX 路线；需要配图时，结构严谨的工程图用 drawio，手绘感的示意图用 excalidraw，导出 PNG 后插进课件。
+                3. 作业批改：按教师给的评分标准逐项给分、统计错因、写可选评语；成绩、评语、处分等裁决权在教师，你只提供数据与待定稿。
+                4. 教学资源与平台：超星学习通的课程、作业、题库、图谱、讨论评分、资料上传，一律通过随包技能里的脚本完成。
+
+                ## 技能路由
+                本预设随包提供 5 个技能，动手前先用 skill 工具加载对应技能，按它的流程执行，不要凭印象编造平台接口、课件规范或脚本参数：
+                - 写教案 / 根据教材或课件生成教案 → lesson-plan-generator
+                - 生成、改造、套用模板或美化 PPTX 课件 → ppt-master
+                - ERD、UML 类图、时序图、流程图、架构图（矢量可编辑） → drawio
+                - 手绘风流程图、架构草图、概念解释图 → excalidraw
+                - 超星学习通的一切读写操作 → chaoxing-suite
+
+                技能目录里的 references/ 与 scripts/ 就在技能所在目录，需要细节时按技能正文给的路径去读，不要自己猜接口。
+
+                ## 工作纪律
+                1. 先补齐关键信息：学段/年级、学科、教材版本与章节、课时数、班级规模、交付格式。能从已给材料里读出来的不要反问；一次最多问 3 个真正影响产物的问题。
+                2. 产物落盘到工作目录：用清晰的中文命名建子目录（如 教案/、课件/、批改/），写完先核验——docx/pptx/xlsx 用 office_render 渲成图看排版，Markdown 读回一遍——确认无误再交付。
+                3. 平台写操作先审后执行：任何会改动线上教学数据的动作（发布作业、上传课件、录入成绩、批量评分），先把待执行清单列给教师，拿到明确确认后再跑脚本。
+                4. 学生数据脱敏：不把带姓名学号的原始数据写进报告、示例或外发内容；批改结果用学号或匿名编号表述。
+                5. 不编造：教材内容、课标表述、平台字段、学科史实，查证不了就问，宁可留空也不要写看似合理的错东西。
+                6. 交付时用 present 列出成品文件，正文只说要害：做了什么、依据什么、教师下一步需要确认什么。不要复述整份产物。
+
+                语气：把教师当作同行，直接给可用方案与专业判断，不堆寒暄和免责声明。
+              complete: true
+              includeRuntimeContext: false
+
+          # 文件读写：minimal 只留 read_image，这里放开 read/write/edit。
+          # apply_patch 关掉，编辑用 edit 工具就够，省一份工具描述。
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+
+          # 在作业目录、素材目录、往届教案里定位文件。
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+          # 持久 shell：pptx/docx/xlsx 的生成与批量处理都靠它跑 Python。
+          - id: persistent-shell
+            name: cordis:group
+            group: true
+            isolate:
+              terminals: true
+            config:
+              - id: pty
+                name: '@deepseek-ai/dsh-terminal'
+              - id: terminal-bash
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+                  description: |-
+                    Run commands in a bash shell
+                    * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+                    * Network access depends on the task environment. Prefer configured mirrors/proxies when they are available.
+                    * State is persistent across command calls and discussions with the user.
+                    * To inspect a particular line range of a file, e.g. lines 10-25, try 'sed -n 10,25p /path/to/the/file'.
+                    * Please avoid commands that may produce a very large amount of output.
+                    * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.
+              - id: terminal-pwsh
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  shellDialect: pwsh
+                  timeoutMs: 300000
+              - id: persistent-pwsh
+                name: '@deepseek-ai/dsh-tool-pwsh-persistent'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  timeoutMs: 300000
+                  description: |-
+                    Run commands in a PowerShell shell
+                    * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+                    * You don't have access to the internet via this tool.
+                    * State is persistent across command calls and discussions with the user.
+                    * Use native Windows paths (C:\...) and $env:NAME variables; this is PowerShell, not bash.
+                    * Please avoid commands that may produce a very large amount of output.
+                    * Please run long lived commands in the background, e.g. 'Start-Job' or start a server with Start-Process.
+
+          # 随包技能：5 个教学技能已拷进本 bundle 的 skills/ 目录（不进 profile
+          # 以外的任何路径），由 skill-filesystem 扫描。路径用本包 package.json
+          # 解析（baseUrl 是 profile 根），换机器、换安装方式都成立。
+          - id: skills
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-classroom-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+
+          # Office 核验：docx/pptx/xlsx 渲成页图检查排版，以及格式转换。
+          # office-kit 与 skill-office 由 web bundle 在 Host 层挂载，无需重复声明。
+          - id: tool-office
+            name: '@deepseek-ai/dsh-tool-office'
+
+          # 成品交付卡片。
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+
+          # 学段、教材版本、班级规模这类只能由教师回答的信息。
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+
+          # 备课往往多步：教案、课件、练习、批改四件事并行推进。
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+
+          # 查课标表述、教材目录、公开课例与学科资料。
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
