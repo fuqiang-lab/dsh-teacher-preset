@@ -1,7 +1,7 @@
 {
-  "name": "@local/dsh-classroom-preset",
+  "name": "@local/dsh-teacher-preset",
   "version": "1.0.0",
-  "description": "DSH 预设「教室模式」：极简组合 + 教学设计所需工具 + 随包教学技能（教案/课件/批改/图表/超星平台）",
+  "description": "DSH 预设「教师模式」：极简组合 + 教学设计所需工具 + 随包教学技能（教案/课件/批改/图表/超星平台）",
   "private": true,
   "type": "module",
   "dsh": {

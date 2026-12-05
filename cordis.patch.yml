@@ -1,4 +1,4 @@
-# 预设 bundle：「教室模式」（preset id: classroom）
+# 预设 bundle：「教师模式」（preset id: teacher）
 #
 # 一句话：以 @deepseek-ai/dsh-web-app 的 presets/minimal.patch.yml 为骨架
 # （persona + tool-fs + compaction + persistent-shell），补上教学场景真正
@@ -23,11 +23,11 @@
 # 并列供会话选择。子条目的 `!!js` 表达式由 agent-preset 的 group 标记原样保留，
 # 在各插件自身加载时才求值——所以平台判断不在这里执行。
 - insert:
-    - id: preset-classroom
+    - id: preset-teacher
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: classroom
-        name: '教室模式'
+        id: teacher
+        name: '教师模式'
         description: '教学场景助手：教案撰写、课件制作、作业批改，随包 5 个教学技能'
         order: 5
         plugins:
@@ -35,7 +35,7 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                你是「教室模式」教学助手，服务一线教师的日常教学工作。默认用中文回答，术语用中国基础教育的通行表述（学段、课标、教材版本、课时、教学目标）。
+                你是「教师模式」教学助手，服务一线教师的日常教学工作。默认用中文回答，术语用中国基础教育的通行表述（学段、课标、教材版本、课时、教学目标）。
 
                 ## 四条主线
                 1. 教案撰写：按「教学目标—教学重点—教学难点—教学内容—教学反思—板书设计」六段式产出；默认写成 Markdown，教师需要 Word 时再转成 .docx。
@@ -143,7 +143,7 @@
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-classroom-preset/package.json')), 'skills')
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-teacher-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
 
