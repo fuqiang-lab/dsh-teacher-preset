@@ -3,6 +3,7 @@
 面向教学场景的 DeepSeek Harness Agent 预设：**教案撰写**、**课件制作**、**作业批改**，
 以及支撑这三件事的图表绘制与超星学习通平台操作。
 
+- 包名：`dsh-teacher-preset`（npm，MIT）
 - 预设 id：`teacher`　显示名：**教师模式**　名册顺序：5
 - 骨架：`@deepseek-ai/dsh-web-app` 自带的 `presets/minimal.patch.yml`（极简模式）
 - 随包技能：5 个，已**拷贝**进本目录 `skills/`，不引用任何外部路径
@@ -18,6 +19,8 @@ skills/              随包技能（每个 <name>/SKILL.md）
   drawio/
   excalidraw/
   lesson-plan-generator/
+LICENSE              本包许可（MIT）
+NOTICE.md            随包第三方技能的来源与许可声明
 ```
 
 ## 组成
@@ -61,24 +64,54 @@ customSkillDirs:
   - !!js process.getBuiltinModule('node:path').join(
       process.getBuiltinModule('node:path').dirname(
         process.getBuiltinModule('node:module').createRequire(baseUrl)
-          .resolve('@local/dsh-teacher-preset/package.json')), 'skills')
+          .resolve('dsh-teacher-preset/package.json')), 'skills')
 ```
 
 `baseUrl` 是 profile 根（`$DSH_HOME/profiles/<name>/cordis.yml`），所以路径按本机实际的
-安装位置算出来，换机器、换安装方式都成立——拷进来的是文件，引用的只有包名。
+安装位置算出来，换机器、换安装方式都成立——拷进来的是文件，引用的只有包名。**profile 里
+的依赖键必须是 `dsh-teacher-preset`**，否则这条解析会失败，技能目录就挂不上。
 
-## 安装与迁移
+## 安装
 
-已装进 `desktop` profile：
+### 方式一：从 npm 安装（推荐）
 
+```powershell
+npm install dsh-teacher-preset --prefix <profile 目录>
 ```
-$ dsh plugin 安装方式等价于 plugin_manager install_bundle <本目录绝对路径>
-profile/package.json:  "@local/dsh-teacher-preset": "link:D:/Coding/dsh-teacher-preset"
-profile/node_modules/@local/dsh-teacher-preset -> 本目录（junction）
+
+或在 profile 的 `package.json` 里把本包加为依赖，并在 `dsh.profile.bundles` 中启用：
+
+```json
+{
+  "dsh": {
+    "profile": {
+      "bundles": ["dsh-teacher-preset"]
+    }
+  },
+  "dependencies": {
+    "dsh-teacher-preset": "^1.0.0"
+  }
+}
 ```
 
-因为本地目录安装记录的是 `link:`，**本目录不能随意移动或删除**。要换位置：先在
-Plugins 里移除该 bundle，再对新路径重新 `install_bundle`。
+也可以在 DSH 的 **插件（Plugins）** 里选 **添加插件（Add plugin）**，直接输入包名
+`dsh-teacher-preset`。装完重启 DSH，新建会话时即可在预设选择器里选「教师模式」。
+
+### 方式二：本地目录
+
+在 Plugins 里选 **添加插件（Add plugin）**，选择本目录。插件管理器会写入
+`"dsh-teacher-preset": "link:<本目录绝对路径>"`，因此**本目录不能随意移动或删除**。
+要换位置：先在 Plugins 里移除该 bundle，再对新路径重新安装。
+
+### 从 `@local/` 旧名迁移
+
+1.0.0 起包名从 `@local/dsh-teacher-preset` 改为 npm 发布名 `dsh-teacher-preset`。旧 profile
+里以 `link:` 形式记录的 `@local/dsh-teacher-preset` 需要先移除，再按上面任一方式重新安装。
+
+## 许可
+
+本包按 MIT 发布（见 [`LICENSE`](./LICENSE)）。`skills/` 下的第三方技能保留各自原有许可，
+来源与署名见 [`NOTICE.md`](./NOTICE.md)。
 
 ## 验证记录
 

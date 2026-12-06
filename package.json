@@ -1,9 +1,40 @@
 {
-  "name": "@local/dsh-teacher-preset",
+  "name": "dsh-teacher-preset",
   "version": "1.0.0",
   "description": "DSH 预设「教师模式」：极简组合 + 教学设计所需工具 + 随包教学技能（教案/课件/批改/图表/超星平台）",
-  "private": true,
+  "license": "MIT",
+  "author": "fqiang",
   "type": "module",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "preset",
+    "agent-preset",
+    "teaching",
+    "education",
+    "lesson-plan",
+    "courseware"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fuqiang-lab/dsh-teacher-preset.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fuqiang-lab/dsh-teacher-preset/issues"
+  },
+  "homepage": "https://github.com/fuqiang-lab/dsh-teacher-preset#readme",
+  "files": [
+    "cordis.patch.yml",
+    "skills/",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
