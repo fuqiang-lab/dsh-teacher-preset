@@ -113,11 +113,27 @@ npm install dsh-teacher-preset --prefix <profile 目录>
 本包按 MIT 发布（见 [`LICENSE`](./LICENSE)）。`skills/` 下的第三方技能保留各自原有许可，
 来源与署名见 [`NOTICE.md`](./NOTICE.md)。
 
-## 验证记录
+## 发布验证（npm 1.0.0）
 
-- 补丁用加载器同款 `js-yaml` + `!!js` 标签解析通过，12 个插件行、5 个 `!!js` 表达式语法无误
-- `plugin_manager install_bundle`：`application: applied`，无 warnings
-- `list_plugins`：`include:preset-teacher` → `enabled: true`、`fiberPhase: active`
-- 技能目录解析：`D:\Coding\dsh-teacher-preset\skills`，5 个 `SKILL.md` 全部就位
-- 每行插件包名均可从安装目录解析；带的 config 逐个通过该插件自己的 Config schema 校验
-- 未覆盖的部分：技能目录与工具在**真实会话**里的呈现（需要新建一个「教师模式」会话确认）
+`dsh-teacher-preset@1.0.0` 已发布到 https://registry.npmjs.org/ ，按 registry 实测：
+
+- `npm view dsh-teacher-preset versions` → `1.0.0`；`dist-tags.latest` → `1.0.0`
+- `dist.fileCount` = 4179，与 `npm pack --dry-run` 一致；`dist.shasum` = tgz 的 `3752b9d…`
+- 解包 57.2 MB（其中 `skills/ppt-master/references/ai-image-comparison` 的 62 张参考图占 43.8 MB）
+- `npm owner ls` → `fqiang`
+
+装上真包后（`npm install dsh-teacher-preset@latest` 到临时目录）逐项核对：
+
+- `createRequire(<profile根>/cordis.yml).resolve('dsh-teacher-preset/package.json')` 解析到安装目录，
+  按补丁里的表达式求值出的技能目录就是安装副本本身
+- 该目录下 5 个 `SKILL.md` 全在：`chaoxing-suite`、`drawio`、`excalidraw`、`lesson-plan-generator`、`ppt-master`
+- `dsh.bundle.patch` 指向的 `cordis.patch.yml` 存在，用加载器同款 `js-yaml` + `!!js` 解析通过：
+  preset id `teacher`、12 个插件行、5 个 `!!js` 表达式
+
+未覆盖的部分：技能与工具在**真实会话**里的呈现（需要新建一个「教师模式」会话确认）。
+
+## 已知遗留
+
+- registry 上还留着一个 `0.0.0-stage` 版本，是 npm 对大包（44.5 MB）发布时自动建的
+  「staged publishing」占位文档（340 B、2 个文件、`dist-tags.latest` 不指向它）。
+  `npm unpublish` 被当前 granular token 的 2FA-bypass 策略拒绝（E403），故保留；不影响安装。
