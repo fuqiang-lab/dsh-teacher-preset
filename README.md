@@ -125,7 +125,23 @@ npm install dsh-teacher-preset --prefix <profile 目录>
   `document_*` 工具」的路由说明。需要 DSH ≥ 0.2.3-alpha.2。
 - **1.0.0**：首个 npm 发布。
 
-## 发布验证（npm 1.0.0）
+## 发布验证
+
+### npm 1.0.1（当前 latest）
+
+`dsh-teacher-preset@1.0.1` 已发布到 https://registry.npmjs.org/ ，按 registry 实测（2026-12-14）：
+
+- `npm view dsh-teacher-preset versions --registry=https://registry.npmjs.org/` → `0.0.0-stage`、
+  `1.0.0`、`1.0.1`；`dist-tags.latest` → `1.0.1`
+- `dist.fileCount` = 4179，`dist.shasum` = tgz 的 `fda57ebb…`，解包 60.0 MB（约 57.2 MiB）
+- 发布的 `gitHead` = `851092a`，与仓库提交一致；shasum 与本地 `npm publish` 打出的 tgz 一致
+- 发布是异步的：PUT 返回 202 后约 8 分钟才在 registry 可见（与 1.0.0 的 staged 流程同类，
+  本次未留下新的 staged 版本）
+- 发布前用加载器同款 `js-yaml` + `!!js` 解析补丁：preset id `teacher`、12 个插件行、
+  5 个 `!!js` 表达式；含 group 子行共 19 行，包名逐个从安装目录解析成功
+- 镜像延迟：发布当天 `registry.npmmirror.com` 仍为 `1.0.0`，要即时安装需显式指定 npmjs registry
+
+### npm 1.0.0
 
 `dsh-teacher-preset@1.0.0` 已发布到 https://registry.npmjs.org/ ，按 registry 实测：
 
