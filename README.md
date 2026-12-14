@@ -34,7 +34,7 @@ NOTICE.md            随包第三方技能的来源与许可声明
 | persistent-shell | `dsh-terminal` + 持久 bash/pwsh | 跑 Python 生成 pptx/docx/xlsx |
 | skills | `dsh-skill-filesystem` | 扫描本包 `skills/`（`customSkillDirs`） |
 | tool-skill | `dsh-tool-skill` | `skill` 工具与技能目录 |
-| tool-office | `dsh-tool-office` | 渲染/转换 Office 文件做排版核验 |
+| tool-document | `dsh-tool-document` | 渲染/转换 Office 文件做排版核验（DSH 0.2.3-alpha.2 起，原名 `dsh-tool-office`） |
 | present | `dsh-tool-present` | 成品交付卡片 |
 | tool-ask-user | `dsh-tool-ask-user` | 问学段、教材版本、班级规模 |
 | tool-todo | `dsh-tool-todo` | 多步骤备课进度 |
@@ -72,6 +72,10 @@ customSkillDirs:
 的依赖键必须是 `dsh-teacher-preset`**，否则这条解析会失败，技能目录就挂不上。
 
 ## 安装
+
+> **DSH 版本要求**：1.0.1 起使用 `@deepseek-ai/dsh-tool-document`（`tool-document` 行、
+> `document_render` 等工具），需要 DSH **0.2.3-alpha.2 或更新版本**。更早的 DSH 只有
+> `@deepseek-ai/dsh-tool-office`，请装 1.0.0。
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -112,6 +116,14 @@ npm install dsh-teacher-preset --prefix <profile 目录>
 
 本包按 MIT 发布（见 [`LICENSE`](./LICENSE)）。`skills/` 下的第三方技能保留各自原有许可，
 来源与署名见 [`NOTICE.md`](./NOTICE.md)。
+
+## 版本记录
+
+- **1.0.1**：跟随 DSH 0.2.3-alpha.2 的改名，Office 工具行由 `tool-office` /
+  `@deepseek-ai/dsh-tool-office` 改为 `tool-document` / `@deepseek-ai/dsh-tool-document`，
+  人设里的 `office_render` 改为 `document_render`，并补上「先用 `office` 技能激活
+  `document_*` 工具」的路由说明。需要 DSH ≥ 0.2.3-alpha.2。
+- **1.0.0**：首个 npm 发布。
 
 ## 发布验证（npm 1.0.0）
 

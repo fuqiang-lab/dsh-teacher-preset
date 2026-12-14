@@ -9,7 +9,7 @@
 #   tool-fs            minimal 只开 read_image；这里开 read/write/edit，
 #                      因为教案、课件、批改表都要落盘成文件
 #   tool-fs-search     新增 glob/grep：在作业目录、素材目录里定位文件
-#   tool-office        新增：docx/pptx/xlsx 渲染成图核验排版，以及格式转换
+#   tool-document      新增：docx/pptx/xlsx 渲染成图核验排版，以及格式转换
 #   present            新增：把成品作为交付卡片交给教师
 #   tool-ask-user      新增：学段、教材版本、班级规模这类只能问人的信息
 #   tool-todo          新增：教案+课件+练习册这种多步骤备课
@@ -50,12 +50,13 @@
                 - ERD、UML 类图、时序图、流程图、架构图（矢量可编辑） → drawio
                 - 手绘风流程图、架构草图、概念解释图 → excalidraw
                 - 超星学习通的一切读写操作 → chaoxing-suite
+                - Office 文档的渲染 / 转换 / 公式重算（document_render、document_convert、document_recalculate） → office（Host 内置技能，加载后才激活这三个工具）
 
                 技能目录里的 references/ 与 scripts/ 就在技能所在目录，需要细节时按技能正文给的路径去读，不要自己猜接口。
 
                 ## 工作纪律
                 1. 先补齐关键信息：学段/年级、学科、教材版本与章节、课时数、班级规模、交付格式。能从已给材料里读出来的不要反问；一次最多问 3 个真正影响产物的问题。
-                2. 产物落盘到工作目录：用清晰的中文命名建子目录（如 教案/、课件/、批改/），写完先核验——docx/pptx/xlsx 用 office_render 渲成图看排版，Markdown 读回一遍——确认无误再交付。
+                2. 产物落盘到工作目录：用清晰的中文命名建子目录（如 教案/、课件/、批改/），写完先核验——docx/pptx/xlsx 用 document_render 渲成图看排版，Markdown 读回一遍——确认无误再交付。
                 3. 平台写操作先审后执行：任何会改动线上教学数据的动作（发布作业、上传课件、录入成绩、批量评分），先把待执行清单列给教师，拿到明确确认后再跑脚本。
                 4. 学生数据脱敏：不把带姓名学号的原始数据写进报告、示例或外发内容；批改结果用学号或匿名编号表述。
                 5. 不编造：教材内容、课标表述、平台字段、学科史实，查证不了就问，宁可留空也不要写看似合理的错东西。
@@ -148,9 +149,11 @@
             name: '@deepseek-ai/dsh-tool-skill'
 
           # Office 核验：docx/pptx/xlsx 渲成页图检查排版，以及格式转换。
+          # DSH 0.2.3-alpha.2 起包名由 dsh-tool-office 改为 dsh-tool-document，
+          # 行 id 与工具名同步改为 tool-document / document_*。
           # office-kit 与 skill-office 由 web bundle 在 Host 层挂载，无需重复声明。
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
 
           # 成品交付卡片。
           - id: present
