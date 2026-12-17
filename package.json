@@ -25,6 +25,7 @@
   },
   "homepage": "https://github.com/fuqiang-lab/dsh-teacher-preset#readme",
   "files": [
+    "assets/readme/",
     "cordis.patch.yml",
     "skills/",
     "LICENSE",

@@ -11,3 +11,6 @@ desktop.ini
 
 # 本地预览/输出
 *.log
+
+# 本地 Agent 记忆（不进入仓库，也不进入 npm 包）
+.agents/
